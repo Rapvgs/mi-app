@@ -1,0 +1,35 @@
+version: "3.9"
+
+services:
+  web:
+    build: ./php-apache
+    container_name: php_site
+    ports:
+      - "8080:80"
+    volumes:
+      - ./php-apache/src:/var/www/html
+    depends_on:
+      - db
+    networks:
+      - site-net
+
+  db:
+    image: mysql:8.0
+    container_name: mysql_site
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: site_db
+      MYSQL_USER: site_user
+      MYSQL_PASSWORD: site_pass
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init:/docker-entrypoint-initdb.d   # auto-ejecuta *.sql
+    networks:
+      - site-net
+
+volumes:
+  mysql_data:
+
+networks:
+  site-net:
